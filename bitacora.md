@@ -106,7 +106,7 @@ Plan en pseudocódigo de los indicadores
             SI venta.cantidad > 0 Y normalizar(venta.ciudad) == normalizar(ciudad):
                 total = total + valorVenta(venta)
         DEVOLVER total
-        
+
 ----------------------------------------------------------------------------------------------------------------------------
 
 Verificación manual (tablas de traza)
@@ -152,3 +152,89 @@ Inicio: `mayor = null`, `valorMayor = 0`. Se actualiza si la venta es válida y 
 Resultado a mano: el registro del id 10 (Origen Huila 500 g, Pereira, C07).
 
 ---------------------------------------------------------------------------------------------------------------------------
+
+Preguntas que responde cada función
+
+valorVenta(venta)
+-¿Qué recorro? Nada, recibe una sola venta.
+-¿Qué filtro? Nada.
+-¿Qué transformo? La venta en su valor: `cantidad × precio`.
+-¿Qué acumulo? Nada.
+-¿Cómo agrupo? No agrupa.
+
+totalVendido(ventas)
+-¿Qué recorro? Todas las ventas con `for...of`.
+-¿Qué filtro? Las que tienen `cantidad > 0`.
+-¿Qué transformo? Cada venta en su valor con `valorVenta`.
+-¿Qué acumulo? La suma de valores en `total`, que inicia en 0.
+-¿Cómo agrupo? No agrupa.
+
+unidadesVendidas(ventas)
+-¿Qué recorro?** Todas las ventas.
+-¿Qué filtro?** Las que tienen `cantidad > 0`.
+-¿Qué transformo?** Nada, usa `cantidad` tal cual.
+-¿Qué acumulo?** La suma de unidades en `unidades`, que inicia en 0.
+-¿Cómo agrupo?** No agrupa.
+
+ventaMayor(ventas)
+-¿Qué recorro? Todas las ventas.
+-¿Qué filtro? Las que tienen `cantidad > 0` y un valor mayor que `valorMayor`.
+-¿Qué transformo? Cada venta en su valor, para compararla.
+-¿Qué acumulo? El registro completo en `mayor` y su valor en `valorMayor`
+-¿Cómo agrupo? No agrupa.
+
+ticketPromedio(ventas)
+-¿Qué recorro?** Todas las ventas.
+-¿Qué filtro?** Las que tienen `cantidad > 0`.
+-¿Qué transformo?** Cada venta en su valor.
+-¿Qué acumulo?** La suma en `total` y el conteo en `contador`, ambos desde 0. Al final divide.
+-¿Cómo agrupo?** No agrupa.
+
+ventasPorCiudad(ventas, ciudad)
+-¿Qué recorro? Todas las ventas.
+-¿Qué filtro? Las que tienen `cantidad > 0` y cuya ciudad normalizada es igual a la buscada.
+-¿Qué transformo? La ciudad con `normalizar` y cada venta en su valor.
+-¿Qué acumulo? La suma de valores en `total`, que inicia en 0.
+-¿Cómo agrupo? No agrupa, busca una sola ciudad.
+
+totalPorCiudad(ventas)
+-¿Qué recorro? Todas las ventas.
+-¿Qué filtro? Las que tienen `cantidad > 0`.
+-¿Qué transformo? La ciudad con `normalizar` y cada venta en su valor.
+-¿Qué acumulo? La suma de valores en `porCiudad[ciudad]`; cada ciudad inicia en 0.
+-¿Cómo agrupo? Por ciudad normalizada, usando un objeto.
+
+unidadesPorProducto(ventas)
+-¿Qué recorro? Todas las ventas.
+-¿Qué filtro? Las que tienen `cantidad > 0`.
+-¿Qué transformo? Nada, usa `cantidad`.
+-¿Qué acumulo? La suma de unidades en `porProducto[producto]`; cada producto inicia en 0.
+-¿Cómo agrupo? Por nombre de producto, usando un objeto.
+
+topProductosPorValor(ventas, k)
+-¿Qué recorro? Todas las ventas y luego los productos del objeto.
+-¿Qué filtro? Las ventas con `cantidad > 0`; al final se queda solo con los k primeros.
+-¿Qué transformo? Cada venta en su valor, y el objeto en una lista de `{ producto, total }`.
+-¿Qué acumulo? La suma de valores en `porProducto[producto]`.
+-¿Cómo agrupo? Por producto; luego ordena de mayor a menor sobre una lista nueva, sin tocar `ventas`.
+
+totalVendidoM(ventas)
+-¿Qué recorro? Todas las ventas, con `filter` y `reduce`.
+-¿Qué filtro? Con `filter`: `cantidad > 0`.
+-¿Qué transformo? Cada venta en su valor dentro de `reduce`.
+-¿Qué acumulo? `reduce` acumula el total, con valor inicial 0.
+-¿Cómo agrupo? No agrupa.
+
+unidadesVendidasM(ventas)
+-¿Qué recorro? Todas las ventas.
+-¿Qué filtro? Con `filter`: `cantidad > 0`.
+-¿Qué transformo? Nada.
+-¿Qué acumulo? `reduce` acumula las unidades, con valor inicial 0.
+-¿Cómo agrupo? No agrupa.
+
+ventasPorCiudadM(ventas, ciudad)
+-¿Qué recorro? Todas las ventas.
+-¿Qué filtro? Con `filter`: `cantidad > 0` y ciudad normalizada igual a la buscada.
+-¿Qué transformo? Cada venta en su valor.
+-¿Qué acumulo? `reduce` acumula el total, con valor inicial 0.
+-¿Cómo agrupo? No agrupa, busca una sola ciudad.
