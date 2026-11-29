@@ -576,4 +576,108 @@ Conclusión: la cadena gana poco en claridad y pierde bastante en recursos, por 
 
 -----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+Método de la sesión aplicado a clientesRecurrentes
 
+1. Entender el problema
+
+Qué pide: devolver la lista de clientes que compraron más de una vez.
+
+Entradas:
+- Un arreglo `ventas`. Cada venta tiene id, fecha, cliente, producto, ciudad, cantidad y precio.
+- Para este problema solo importa el campo `cliente`.
+
+Salida:
+- Un arreglo con los códigos de los clientes que aparecen en 2 o más ventas, sin repetir (por ejemplo ['C01','C02','C03']).
+
+Restricciones:
+- Un cliente con 3 compras debe aparecer una sola vez en el resultado.
+- Con un arreglo vacío debe devolver [] (nunca null ni error).
+- No debe modificar el arreglo `ventas` original.
+- Debe seguir funcionando cuando n crece (10.000, 100.000 o más ventas).
+
+2. Ejemplos con casos borde
+
+Ejemplos verificados con mi código:
+- Los 12 datos de datos.js: devuelve ['C01','C02','C03'].
+- Arreglo vacío []: devuelve [].
+
+Casos borde pensados (resultado esperado por razonamiento; los confirmo ejecutando la función):
+- Una sola venta: no hay con quién comparar, devuelve [] (0 comparaciones).
+- Dos ventas del mismo cliente: devuelve ese cliente una vez (1 comparación).
+- Ningún cliente repetido: devuelve [].
+- Un cliente con 3 compras: aparece una sola vez, no tres. Por eso la versión de fuerza bruta necesita `includes`.
+- Todas las ventas del mismo cliente: devuelve ese cliente una sola vez.
+
+3. Fuerza bruta
+
+Idea: comparar cada venta con todas las que vienen después. Si dos tienen el mismo cliente y ese cliente aún no está en la lista de recurrentes, se agrega.
+
+Pseudocódigo:
+- recurrentes = []
+- para cada venta i, de la primera a la última:
+  - para cada venta j, desde i + 1 hasta la última:
+    - si cliente de i es igual a cliente de j y recurrentes no incluye ese cliente: agregarlo
+- devolver recurrentes
+
+Complejidad:
+- Tiempo: O(n²). Se hacen n(n−1)/2 comparaciones. Con 10.000 ventas son 49.995.000 y con 100.000 son casi 5.000 millones.
+- Medido: n = 16000 tardó 1,957 s y n = 100000 tardó más de 1 min 37 s. Cada vez que n se duplica, el tiempo se multiplica por unos 4.
+- `includes` recorre la lista de recurrentes, pero esa lista es corta, así que suma una constante y no cambia la clase O(n²).
+- Espacio: O(n), por la lista de recurrentes (en el peor caso, la mitad de los clientes).
+
+4. Idea de optimización
+
+Qué trabajo se repite: cada venta vuelve a buscar a su cliente entre todas las siguientes, y cada búsqueda empieza de cero, sin recordar lo que ya se vio.
+
+Qué guardar: un contador por cliente, en un objeto donde la clave es el código del cliente y el valor es cuántas compras lleva.
+
+Pseudocódigo de la idea:
+- contador = objeto vacío
+- para cada venta, una sola vez: sumar 1 al contador de su cliente
+- recurrentes = los clientes cuyo contador sea mayor que 1
+- devolver recurrentes
+
+Resultado esperado:
+- Tiempo: O(n), una sola pasada (más recorrer los c clientes distintos al final, c ≤ n).
+- Espacio: O(c), con c = clientes distintos.
+- Ya no hace falta `includes`, porque cada cliente aparece una sola vez como clave del objeto.
+- Los casos borde se resuelven igual: [] da [], una sola venta da [], y un cliente con 3 compras aparece una vez.
+
+Estado: idea descrita, todavía no implementada.
+
+---------------------------------------------------------------------------------------------------------------------------
+
+Medición de las tres versiones de clientesRecurrentes
+
+┌─────────┬────────┬───────────────┬──────────┬──────────┐
+│ (index) │ n      │ Original (ms) │ Set (ms) │ Map (ms) │
+├─────────┼────────┼───────────────┼──────────┼──────────┤
+│ 0       │ 1000   │ 8.571         │ 0.343    │ 0.396    │
+│ 1       │ 10000  │ 1206.027      │ 4.674    │ 7.296    │
+│ 2       │ 100000 │ 'no medida'   │ 35.493   │ 49.531   │
+└─────────┴────────┴───────────────┴──────────┴──────────┘
+
+----------------------------------------------------------------------------------------------------------------------------
+
+Intercambio entre tiempo y memoria
+
+La versión original (dos ciclos) casi no usa memoria extra, solo la lista de recurrentes, pero gasta mucho tiempo: O(n²). Con 10.000 ventas tardó 859,459 ms.
+
+Las versiones nuevas (Set y Map) guardan información para no volver a buscarla:
+- Set: un Set de clientes ya vistos y otro de recurrentes.
+- Map: un conteo de compras por cliente.
+
+Ese guardado cuesta memoria: O(c), con c = clientes distintos (c ≤ n). En el peor caso, si cada venta es de un cliente distinto, la memoria crece igual que n.
+
+A cambio, el tiempo baja de O(n²) a O(n): una sola pasada, y buscar en un Set o Map es casi instantáneo. Con 10.000 ventas, Set tardó 4,216 ms y Map 6,338 ms.
+
+| Versión  | Tiempo | Memoria extra                               |
+| Original | O(n²)  | O(n) en el peor caso (lista de recurrentes) |
+| Set      | O(n)   | O(c): dos Sets                              |
+| Map      | O(n)   | O(c): un Map con el conteo                  |
+
+Conclusión: se gasta un poco de memoria para ahorrar mucho tiempo. Vale la pena porque la memoria extra crece en línea recta, mientras que el tiempo ahorrado crece con el cuadrado.
+
+Diferencia entre Set y Map: el Map usa un solo contenedor y además guarda cuántas compras hizo cada cliente; el Set usa dos contenedores y solo dice quién es recurrente.
+
+---------------------------------------------------------------------------------------------------------------------------
