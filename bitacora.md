@@ -682,27 +682,25 @@ Diferencia entre Set y Map: el Map usa un solo contenedor y además guarda cuán
 
 ---------------------------------------------------------------------------------------------------------------------------
 
-Clasificación de complejidad de las funciones nuevas
-
-clientesRecurrentesSet y clientesRecurrentesMap
-- Tiempo: O(n)
-- Espacio: O(c), con c = clientes distintos (c ≤ n)
-- Justificación: una sola pasada por las n ventas; add, has, get y set cuestan casi lo mismo sin importar el tamaño. El Map se recorre al final (c ≤ n), lo que no cambia la clase.
+Clasificación de complejidad: comboRegaloMap, productoEstrellaPorCiudad y primerClienteUnico
 
 comboRegaloMap
 - Tiempo: O(n)
 - Espacio: O(n)
-- Justificación: una sola pasada por el catálogo; por cada producto hay un has y un set. El Map puede guardar hasta n precios.
+- Justificación: un solo recorrido del catálogo; por cada producto hay un has y un set en el Map, que cuestan casi lo mismo sin importar el tamaño. El Map puede guardar hasta n precios.
 
 productoEstrellaPorCiudad
 - Tiempo: O(n)
 - Espacio: O(c · p), con c ciudades y p productos distintos por ciudad (siempre ≤ n)
-- Justificación: una pasada por las ventas para contar, y luego se recorren los contadores, que son a lo sumo n.
+- Justificación: una pasada por las ventas para contar frecuencias, y luego se recorren los contadores, que son a lo sumo n. El desempate (gana el primer producto que apareció) no agrega recorridos.
 
-Comparación con las versiones de fuerza bruta
-- clientesRecurrentes original: O(n²) en tiempo, O(n) en espacio.
-- comboRegalo por fuerza bruta: O(n²) en tiempo, O(1) en espacio.
-- Las versiones con Map bajan el tiempo de O(n²) a O(n) y a cambio usan más memoria.
+primerClienteUnico
+- Tiempo: O(n)
+- Espacio: O(c), con c = clientes distintos (c ≤ n)
+- Justificación: dos recorridos, uno para contar y otro para buscar (2n, que se simplifica a n). El Map guarda una clave por cliente, no por venta.
+
+Comparación con la fuerza bruta
+- comboRegalo por fuerza bruta: O(n²) en tiempo, O(1) en espacio. La versión con Map baja el tiempo a O(n) y a cambio usa O(n) de memoria.
 
 --------------------------------------------------------------------------------------------------------------------------
 

@@ -75,7 +75,23 @@ function productoEstrellaPorCiudad(ventas) {
   return resultado;
 }
 
-module.exports = { clientesRecurrentesSet, comprasPorCliente, clientesRecurrentesMap, productoEstrellaPorCiudad };
+function primerClienteUnico(ventas) {
+  const conteo = new Map();
+
+  for (const venta of ventas) {
+    conteo.set(venta.cliente, (conteo.get(venta.cliente) || 0) + 1);
+  }
+
+  for (const venta of ventas) {
+    if (conteo.get(venta.cliente) === 1) {
+      return venta.cliente;
+    }
+  }
+
+  return null;
+}
+
+module.exports = { clientesRecurrentesSet, comprasPorCliente, clientesRecurrentesMap, productoEstrellaPorCiudad, primerClienteUnico };
 
 if (require.main === module) {
   const { ventas } = require('./datos');
@@ -104,4 +120,7 @@ if (require.main === module) {
 
   console.log('Producto estrella (12 datos):', productoEstrellaPorCiudad(ventas));
   console.log('Producto estrella con []:', productoEstrellaPorCiudad([]));
+
+  console.log('Primer cliente único (12 datos):', primerClienteUnico(ventas));
+  console.log('Primer cliente único con []:', primerClienteUnico([]));
 }
