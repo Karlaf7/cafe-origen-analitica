@@ -486,6 +486,94 @@ Las demás partes del reporte (totales, ventas por ciudad, productos más vendid
 
 Qué recomendamos: reescribir solo la parte de clientes que se repiten para que cuente las compras de cada cliente en una sola pasada, en lugar de comparar todas las ventas entre sí. Ese cambio mantiene el mismo resultado y haría que esa parte sea tan rápida como el resto, incluso con cientos de miles de ventas.
 
----------------------------------------------------------------------------------------------------------------------------
----------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Recorridos, arreglos nuevos y Big O de las dos versiones
+
+totalCiudadCadena
+-Recorridos completos: 4 (`map`, `filter`, `map`, `reduce`).
+-Arreglos nuevos: 3.
+-El primer `map` crea un arreglo de tamaño n con copias de las ventas (ciudad normalizada).
+-El `filter` crea un arreglo de tamaño k con las ventas de la ciudad (k ≤ n).
+-El segundo `map` crea un arreglo de tamaño k con los valores.
+-El `reduce` no crea arreglo: devuelve un número.
+-Tiempo: O(n). Hace unas 4n operaciones en el peor caso, pero la constante no cambia la clase.
+-Espacio: O(n). Las listas intermedias crecen con n (en el peor caso, unas 3n elementos).
+
+totalCiudadUnaPasada
+-Recorridos completos: 1 (`for...of`).
+-Arreglos nuevos: 0. Solo usa variables simples (`total` y `buscada`).
+-Tiempo: O(n). Hace n visitas.
+-Espacio: O(1). La memoria extra no depende de n.
+
+Conclusión
+Las dos versiones dan el mismo resultado y crecen igual en tiempo (O(n)). La diferencia está en el espacio: la cadena guarda listas intermedias (O(n)) y la de una pasada no (O(1)). La cadena es más fácil de leer; la de una pasada gasta menos memoria.
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Por qué ambas son O(n) en tiempo aunque una recorra cuatro veces
+
+Lo que hace cada versión:
+-`totalCiudadUnaPasada` recorre la lista 1 vez: hace del orden de n operaciones.
+-`totalCiudadCadena` recorre la lista 4 veces (`map`, `filter`, `map`, `reduce`): en el peor caso hace del orden de 4n operaciones.
+
+Regla de simplificación: se eliminan las constantes. En Big O no importa cuántas veces se multiplica n por un número fijo, sino cómo crece el trabajo cuando n crece. 4n se simplifica a n, porque el 4 es una constante que no depende de n.
+
+Comprobación con números (si n se multiplica por 10):
+
+| n       | Una pasada (n) | Cadena (4n) |
+| 1.000   | 1.000          | 4.000       |
+| 10.000  | 10.000         | 40.000      |
+| 100.000 | 100.000        | 400.000     |
+
+En las dos columnas, al multiplicar n por 10 el trabajo se multiplica por 10. La cadena siempre hace 4 veces más trabajo que la de una pasada, pero esa proporción nunca cambia: no crece con n. Por eso las dos pertenecen a la misma clase, O(n).
+
+Sumar recorridos no cambia la clase: n + n + n + n = 4n, que sigue siendo O(n). Para pasar a otra clase tendría que haber un recorrido dentro de otro (n × n = n²), y aquí los recorridos van uno después de otro, no anidados.
+
+Qué sí cambia: la constante hace que la cadena sea más lenta en la práctica (unas 4 veces más operaciones), pero Big O describe la forma del crecimiento, no el tiempo exacto.
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Complejidad espacial del motor
+
+Cuento solo la memoria extra, sin la lista de entrada.
+
+O(1): memoria adicional constante
+-`valorVenta`, `totalVendido`, `unidadesVendidas`, `ticketPromedio`, `ventasPorCiudad`, `totalCiudadUnaPasada`, `ventasDelDia`: solo usan acumuladores y variables simples.
+-`ventaMayor`: guarda una referencia a la venta mayor (no la copia) y un número.
+-Versiones instrumentadas: igual que las originales; el contador es un objeto de tamaño fijo.
+
+Proporcional a los datos: O(n) en el peor caso
+-`totalVendidoM`, `unidadesVendidasM`, `ventasPorCiudadM`: `filter` crea un arreglo de hasta n ventas.
+-`totalCiudadCadena`: tres arreglos intermedios (tamaños n, k y k).
+-`clientesRecurrentes`: `recurrentes` puede llegar a n/2 clientes.
+-`generarVentas`: construye un arreglo de n ventas (memoria de salida).
+
+Casos que dependen de los grupos
+-`totalPorCiudad`: el objeto tiene una clave por ciudad distinta, no por venta. Espacio O(c), con c ≤ n. Con las 4 ciudades de este proyecto son 4 claves siempre, así que en la práctica es constante; en el peor caso teórico (cada venta en una ciudad distinta) sería O(n).
+-`unidadesPorProducto`: igual, O(p) con p productos distintos (5 en este proyecto).
+-`topProductosPorValor`: usa `porProducto` (p), `lista` (p), la copia `[...lista]` (p) y el resultado de `slice` (k). Espacio O(p), O(n) en el peor caso. La copia es el precio de no modificar el arreglo original. Su tiempo es O(n + p log p) por el `sort`.
+
+Conclusión
+Las funciones de un solo ciclo con acumuladores son O(1) en espacio. Las que crean arreglos intermedios o diccionarios dependen del tamaño de esas estructuras: O(n) si crecen con las ventas, O(c) o O(p) si crecen con el número de grupos distintos.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Decisión: qué versión de totalCiudad queda en el motor
+
+Decisión: el motor usa `totalCiudadUnaPasada`. `totalCiudadCadena` se conserva solo como referencia para verificar que ambas dan el mismo resultado.
+
+Por recursos:
+-Tiempo: ambas son O(n), pero la cadena hace unas 4n operaciones y la de una pasada n.
+-Espacio: la cadena crea 3 arreglos intermedios (O(n)); la de una pasada usa memoria constante (O(1)).
+-El motor puede procesar decenas de miles de ventas, donde la memoria extra sí importa.
+
+Por legibilidad:
+-La cadena se lee como una receta de cuatro pasos, y eso es una ventaja real.
+-La de una pasada es igual de corta y sigue el mismo patrón (ciclo, condición, acumulador) que el resto del motor, así que la pérdida de claridad es pequeña.
+
+Conclusión: la cadena gana poco en claridad y pierde bastante en recursos, por eso elijo la de una pasada.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
 
