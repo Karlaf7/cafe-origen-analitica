@@ -40,7 +40,42 @@ function clientesRecurrentesMap(ventas) {
   return recurrentes.size === 0 ? [] : [...recurrentes];
 }
 
-module.exports = { clientesRecurrentesSet, comprasPorCliente, clientesRecurrentesMap };
+function productoEstrellaPorCiudad(ventas) {
+  const conteos = new Map(); 
+
+  for (const venta of ventas) {
+    if (venta.cantidad <= 0) continue;
+
+    const ciudad = venta.ciudad.trim().toLowerCase();
+
+    if (!conteos.has(ciudad)) {
+      conteos.set(ciudad, new Map());
+    }
+
+    const porProducto = conteos.get(ciudad);
+    porProducto.set(venta.producto, (porProducto.get(venta.producto) || 0) + 1);
+  }
+
+  const resultado = {};
+
+  for (const [ciudad, porProducto] of conteos) {
+    let mejor = null;
+    let max = 0;
+
+    for (const [producto, apariciones] of porProducto) {
+      if (apariciones > max) {
+        max = apariciones;
+        mejor = producto;
+      }
+    }
+
+    resultado[ciudad] = { producto: mejor, apariciones: max };
+  }
+
+  return resultado;
+}
+
+module.exports = { clientesRecurrentesSet, comprasPorCliente, clientesRecurrentesMap, productoEstrellaPorCiudad };
 
 if (require.main === module) {
   const { ventas } = require('./datos');
@@ -66,4 +101,7 @@ if (require.main === module) {
 
   comparar('Datos del Día 1 (12 ventas)', ventas);
   comparar('5.000 ventas generadas', generarVentas(5000));
+
+  console.log('Producto estrella (12 datos):', productoEstrellaPorCiudad(ventas));
+  console.log('Producto estrella con []:', productoEstrellaPorCiudad([]));
 }
