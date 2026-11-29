@@ -17,7 +17,11 @@ function comprasPorCliente(ventas) {
   const conteo = new Map();
 
   for (const venta of ventas) {
-    conteo.set(venta.cliente, (conteo.get(venta.cliente) || 0) + 1);
+    if (conteo.has(venta.cliente)) {
+      conteo.set(venta.cliente, conteo.get(venta.cliente) + 1);
+    } else {
+      conteo.set(venta.cliente, 1);
+    }
   }
 
   return conteo;
@@ -33,7 +37,7 @@ function clientesRecurrentesMap(ventas) {
     }
   }
 
-  return recurrentes;
+  return recurrentes.size === 0 ? [] : [...recurrentes];
 }
 
 module.exports = { clientesRecurrentesSet, comprasPorCliente, clientesRecurrentesMap };
