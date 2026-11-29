@@ -487,4 +487,5 @@ Las demás partes del reporte (totales, ventas por ciudad, productos más vendid
 Qué recomendamos: reescribir solo la parte de clientes que se repiten para que cuente las compras de cada cliente en una sola pasada, en lugar de comparar todas las ventas entre sí. Ese cambio mantiene el mismo resultado y haría que esa parte sea tan rápida como el resto, incluso con cientos de miles de ventas.
 
 ---------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------
 
