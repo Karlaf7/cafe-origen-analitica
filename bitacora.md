@@ -284,3 +284,102 @@ Error 2: "El ticket promedio da NaN cuando filtro un día sin ventas"
 Conclusión
 
 Reproduje ambos errores con versiones ingenuas y comprobé que mis funciones actuales no los presentan: 2 claves contra 1 en el error 1, y `NaN` contra `0` en el error 2.
+
+---------------------------------------------------------------------------------------------------------------------------
+
+Predicciones:
+
+| Función          | Complejidad | Si n × 10, las operaciones |
+| `primeraVenta`   |    O(1)     |    × 1 (no cambian)        |
+| `totalVendidoC`  |    O(n)     |    × 10                    |
+| `ventaMayorC`    |    O(n)     |    × 10                    |
+| `totalPorCiudadC`|    O(n)     |    × 10                    |
+
+Las tres funciones con ciclo son O(n): un solo `for...of`, sin ciclos anidados. Las comparaciones por elemento son constantes (1 o 2), y las constantes no cambian la clase. La búsqueda `porCiudad[ciudad]` es O(1), así que no empeora el total. Si fuera O(n²), n × 10 daría × 100.
+
+`primeraVenta` es O(1): devuelve `ventas[0]` por índice, sin recorrer la lista. Con n = 12, 120 o 1200 hace siempre 1 visita y 0 comparaciones, igual que la fila O(1) de la tabla (1, 1, 1). Con arreglo vacío devuelve `null`.
+
+---------------------------------------------------------------------------------------------------------------------------
+
+Medición real
+
+│ (index) │ n      │ totalVendido │ ventaMayor │ totalPorCiudad │
+├─────────┼────────┼──────────────┼────────────┼────────────────┤
+│ 0       │ 100    │ 200          │ 300        │ 300            │
+│ 1       │ 1000   │ 2000         │ 3000       │ 3000           │
+│ 2       │ 10000  │ 20000        │ 30000      │ 30000          │
+│ 3       │ 100000 │ 200000       │ 300000     │ 300000         │
+└─────────┴────────┴──────────────┴────────────┴────────────────┘
+
+Comparación con la predicción: predije que al multiplicar n por 10 las operaciones de las tres funciones se multiplicarían por 10 (O(n)). La medición lo confirma: la razón entre filas consecutivas es exactamente 10 en las tres columnas.
+
+Detalle: `totalVendido` da 2n y las otras dos 3n porque hacen una comparación más por venta (`valor > valorMayor` y "¿la ciudad ya existe?"). Esa diferencia es una constante y no cambia la clase de complejidad.
+
+---------------------------------------------------------------------------------------------------------------------------
+
+Medición con función de complejidad constante
+
+Agregué `primeraVentaC` (devuelve `ventas[0]`, O(1)) a `medir.js` y ejecuté `node src/medir.js`. Cada celda es visitas + comparaciones.
+
+┌─────────┬────────┬──────────────┬────────────┬────────────────┬──────────────┐
+│ (index) │ n      │ totalVendido │ ventaMayor │ totalPorCiudad │ primeraVenta │
+├─────────┼────────┼──────────────┼────────────┼────────────────┼──────────────┤
+│ 0       │ 100    │ 200          │ 300        │ 300            │ 1            │
+│ 1       │ 1000   │ 2000         │ 3000       │ 3000           │ 1            │
+│ 2       │ 10000  │ 20000        │ 30000      │ 30000          │ 1            │
+│ 3       │ 100000 │ 200000       │ 300000     │ 300000         │ 1            │
+└─────────┴────────┴──────────────┴────────────┴────────────────┴──────────────┘
+
+Comparación con la predicción: predije que `primeraVenta` no cambiaría al crecer n (O(1)) y que las otras tres se multiplicarían por 10 con cada salto de n (O(n)). La medición lo confirma: `primeraVenta` se queda en 1 operación desde n = 100 hasta n = 100.000, mientras que las otras crecen 10 veces por cada salto de n.
+
+Conclusión: acceder por índice cuesta lo mismo sin importar el tamaño de la lista; recorrerla cuesta proporcional a su tamaño.
+
+----------------------------------------------------------------------------------------------------------------------------
+
+Comparación de predicciones con resultados y clasificación
+
+Predicción vs. medición
+
+| Función           | Predicción (n × 10)          | Medición (n = 100 → 1.000 → 10.000 → 100.000) | ¿Coincide? |
+| `primeraVentaC`   | Operaciones sin cambio (× 1) | 1 → 1 → 1 → 1                                 | Sí         |
+| `totalVendidoC`   | × 10                         | 200 → 2.000 → 20.000 → 200.000                | Sí         |
+| `ventaMayorC`     | × 10                         | 300 → 3.000 → 30.000 → 300.000                | Sí         |
+| `totalPorCiudadC` | × 10                         | 300 → 3.000 → 30.000 → 300.000                | Sí         |
+
+Clasificación
+
+| Función           | Clase    | Razón entre filas (n × 10) |
+| `primeraVentaC`   | O(1)     | × 1                        |
+| `totalVendidoC`   | O(n)     | × 10                       |
+| `ventaMayorC`     | O(n)     | × 10                       |
+| `totalPorCiudadC` | O(n)     | × 10                       |
+
+Ninguna función es O(n²).
+
+Justificación
+
+`primeraVentaC` → O(1).
+-Código: solo hace `return ventas[0]`, un acceso por índice, sin ciclo.
+-Números: 1 operación con n = 100 y con n = 100.000. El costo no depende de n.
+
+`totalVendidoC` → O(n).
+-Código: un solo `for...of` que visita cada venta una vez y hace una comparación (`cantidad > 0`) por venta.
+-Números: 2n operaciones (n visitas + n comparaciones). Al pasar de 100 a 1.000 se multiplica por 10, no por 100.
+
+`ventaMayorC` → O(n).
+- Código: un solo `for...of`, sin ciclos anidados. Por venta hace como máximo dos comparaciones (`cantidad > 0` y `valor > valorMayor`), que son constantes.
+- Números: 3n operaciones (n visitas + 2n comparaciones). La razón entre filas es exactamente 10.
+
+`totalPorCiudadC` → O(n).
+-Código: un solo `for...of`. Dentro del ciclo, `porCiudad[ciudad]` es una búsqueda directa por clave en un objeto, no un recorrido, así que cuenta como una comparación (O(1)).
+-Números: 3n operaciones y razón 10 entre filas, igual que `ventaMayorC`.
+
+Por qué no es O(n²)
+Un O(n²) necesitaría un ciclo dentro de otro, por ejemplo recorrer toda la lista de ciudades por cada venta. Ninguna función lo tiene. Si lo fuera, de n = 100 a n = 1.000 las operaciones se multiplicarían por 100 (de 10.000 a 1.000.000 según la tabla de la sesión), y se multiplicaron por 10.
+
+Las constantes no cambian la clase
+`totalVendidoC` hace 2n y las otras dos 3n, pero 2n y 3n son O(n): la constante (2 o 3) no altera cómo crece el trabajo al aumentar n.
+
+----------------------------------------------------------------------------------------------------------------------------
+
+
