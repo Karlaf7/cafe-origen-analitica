@@ -1,4 +1,4 @@
-const { ventas } = require('./datos');
+//const { ventas } = require('./datos');
 const valorVenta = (venta) => venta.cantidad * venta.precio;
 const normalizar = (texto) => texto.trim().toLowerCase();
 
@@ -131,6 +131,20 @@ function topProductosPorValor(ventas, k) {
   return ordenada.slice(0, k);
 }
 
+function ventasDelDia(ventas, fecha) {
+  let cantidadVentas = 0;
+  let unidades = 0;
+  let total = 0;
+  for (const venta of ventas) {
+    if (venta.cantidad > 0 && venta.fecha === fecha.trim()) {
+      cantidadVentas = cantidadVentas + 1;
+      unidades = unidades + venta.cantidad;
+      total = total + valorVenta(venta);
+    }
+  }
+  return { fecha: fecha.trim(), cantidadVentas: cantidadVentas, unidades: unidades, total: total };
+}
+
 module.exports = {
   valorVenta,
   totalVendido,
@@ -144,16 +158,17 @@ module.exports = {
   totalVendidoM,
   unidadesVendidasM,
   ventasPorCiudadM,
+  ventasDelDia,
 };
 
-console.log('Total vendido:', totalVendido(ventas));
-console.log('Unidades vendidas:', unidadesVendidas(ventas));
-console.log('Venta mayor:', ventaMayor(ventas));
-console.log('Ticket promedio:', ticketPromedio(ventas));
-console.log('Medellín:', ventasPorCiudad(ventas, 'Medellín'));
-console.log('totalVendidoM:', totalVendidoM(ventas));
-console.log('unidadesVendidasM:', unidadesVendidasM(ventas));
-console.log('ventasPorCiudadM Medellín:', ventasPorCiudadM(ventas, 'Medellín'));
+//console.log('Total vendido:', totalVendido(ventas));
+//console.log('Unidades vendidas:', unidadesVendidas(ventas));
+//console.log('Venta mayor:', ventaMayor(ventas));
+//console.log('Ticket promedio:', ticketPromedio(ventas));
+//console.log('Medellín:', ventasPorCiudad(ventas, 'Medellín'));
+//console.log('totalVendidoM:', totalVendidoM(ventas));
+//console.log('unidadesVendidasM:', unidadesVendidasM(ventas));
+//console.log('ventasPorCiudadM Medellín:', ventasPorCiudadM(ventas, 'Medellín'));
 
 if (require.main === module) {
   const { ventas } = require('./datos');

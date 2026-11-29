@@ -238,3 +238,49 @@ ventasPorCiudadM(ventas, ciudad)
 -¿Qué transformo? Cada venta en su valor.
 -¿Qué acumulo? `reduce` acumula el total, con valor inicial 0.
 -¿Cómo agrupo? No agrupa, busca una sola ciudad.
+
+-----------------------------------------------------------------------------------------------------------------------
+
+Errores reportados por Gerencia
+
+Mensaje de la gerente: "1. Bogotá me aparece dos veces. 2. El ticket promedio da NaN cuando filtro un día sin ventas."
+
+Con mi versión actual de `analitica.js` ninguno de los dos errores se presenta. Para demostrarlo creé `src/errores.js`, que compara una versión ingenua (sin la corrección) con mis funciones reales, usando las mismas entradas.
+
+Error 1: "Bogotá me aparece dos veces"
+
+-Síntoma: en las ventas por ciudad, Bogotá aparece en dos filas separadas.
+-Entrada que lo produce: dos ventas de la misma ciudad escritas distinto: `ciudad: 'Bogotá'` (id 101, 120000) y `ciudad: 'Bogotá '` con un espacio al final (id 102, 95000). En los 12 datos de la muestra todas las Bogotá están escritas igual, por eso el error solo se ve con esta entrada.
+-Hipótesis: si se agrupa usando el texto original de la ciudad como clave del objeto, `'Bogotá'` y `'Bogotá '` son claves distintas y el grupo se duplica.
+-Prueba realizada: ejecuté `node src/errores.js`. Resultado de mi terminal:
+
+      Ingenua: { 'Bogotá': 120000, 'Bogotá ': 95000 }
+      Actual:  { 'bogotá': 215000 }
+      Claves ingenua: 2
+      Claves actual:  1
+
+  La versión sin normalizar produce 2 claves (el error). Mi `totalPorCiudad` produce 1 sola con 215000, que es 120000 + 95000.
+-Causa: no se normalizaba el nombre de la ciudad antes de usarlo como clave.
+-Corrección: `totalPorCiudad` aplica `normalizar` (`trim()` y `toLowerCase()`) antes de agrupar. Por eso mi versión ya no presenta el error. Con los 12 datos de la muestra devuelve exactamente cuatro ciudades (`medellín`, `bogotá`, `cali`, `pereira`) y la suma da 985000.
+
+Error 2: "El ticket promedio da NaN cuando filtro un día sin ventas"
+
+-Síntoma: el ticket promedio aparece como `NaN`.
+-Entrada que lo produce: un arreglo sin ventas válidas: un día sin registros (`2026-09-10`, que no existe en los datos) o un arreglo con solo la venta de `cantidad: 0` (id 8).
+-Hipótesis: el ticket es total ÷ número de ventas válidas. Sin ventas válidas queda `0 / 0`, que en JavaScript da `NaN`.
+-Prueba realizada: ejecuté `node src/errores.js`. Resultado de mi terminal:
+
+      Día sin ventas, ingenua: NaN
+      Día sin ventas, actual:  0
+      Solo cantidad 0, ingenua: NaN
+      Solo cantidad 0, actual:  0
+      Resumen día sin ventas: { fecha: '2026-09-10', cantidadVentas: 0, unidades: 0, total: 0 }
+      total / cantidadVentas (ingenuo): NaN
+
+  La versión ingenua (`total / contador`) da `NaN` en los dos casos. Mi `ticketPromedio` devuelve `0`. El resumen del día sin ventas muestra todo en 0, y dividir `total / cantidadVentas` directamente vuelve a dar `NaN`, lo que confirma la causa.
+-Causa: división entre cero, porque no se verificaba que hubiera ventas válidas antes de dividir.
+-Corrección: `ticketPromedio` tiene `if (contador === 0) { return 0; }` antes de dividir. En el reporte, un día sin ventas muestra "No hubo ventas este día" en lugar de calcular un promedio.
+
+Conclusión
+
+Reproduje ambos errores con versiones ingenuas y comprobé que mis funciones actuales no los presentan: 2 claves contra 1 en el error 1, y `NaN` contra `0` en el error 2.
