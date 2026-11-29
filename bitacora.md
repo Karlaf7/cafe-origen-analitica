@@ -382,4 +382,109 @@ Las constantes no cambian la clase
 
 ----------------------------------------------------------------------------------------------------------------------------
 
+Traza de clientesRecurrentes con 5 ventas
+
+Clientes: `[C01, C02, C01, C03, C02]`.
+
+| Venta | Se compara con | Comparaciones |
+| 0     | 1, 2, 3, 4     | 4             |
+| 1     | 2, 3, 4        | 3             |
+| 2     | 3, 4           | 2             |
+| 3     | 4              | 1             |
+| 4     | nadie          | 0             |
+| Total |                | 10            |
+ 
+Resultado: `['C01', 'C02']`.
+
+Con n ventas
+Comparaciones = 4 + 3 + 2 + 1 + 0 = n × (n − 1) ÷ 2. Con n = 5 da 10.
+Si n se multiplica por 10, las comparaciones se multiplican por casi 100. Por eso la función es O(n²).
+
+---------------------------------------------------------------------------------------------------------------------
+
+Medición de tiempo de clientesRecurrentes
+
+Medí con `console.time` y `console.timeEnd` en `src/tiempo.js`, usando `generarVentas(n)`.
+
+| n      | Tiempo (ms) | Razón con la fila anterior |
+| 1.000  | 31,787      | -                          |
+| 2.000  | 30,904      | 0,97                       |
+| 4.000  | 103,609     | 3,35                       |
+| 8.000  | 394,701     | 3,81                       |
+| 16.000 | 1.982       | 5,02                       |
+
+Análisis: al duplicar n, el tiempo se multiplica por cerca de 4 (3,35 y 3,81 en las filas centrales), lo que es coherente con O(n²). Si el crecimiento fuera lineal, las razones estarían cerca de 2. Hay dos desviaciones: la fila de n = 1.000 salió inflada por el calentamiento de Node (la primera ejecución es más lenta), y la de n = 16.000 dio 5,02 por efectos de memoria y otros procesos del computador. El tiempo real depende de la máquina, por eso se analiza la razón y no el valor absoluto.
+
+Relación con la traza: las comparaciones n(n−1)/2 se multiplican por casi 4 al duplicar n, y el tiempo siguió esa tendencia.
+
+--------------------------------------------------------------------------------------------------------------------------
+
+Análisis de la tabla de tiempos
+
+¿Qué pasa con el tiempo cuando n se duplica? Se multiplica por aproximadamente 4. 
+En mis mediciones: 
+2.000 → 4.000 dio ×3,35, 
+4.000 → 8.000 dio ×3,81 
+8.000 → 16.000 dio ×5,02.
+
+Relación con O(n²): `clientesRecurrentes` hace n(n−1)/2 comparaciones, que crece como n². Si n pasa a 2n, el trabajo pasa a (2n)² = 4n², o sea 4 veces más. Los tiempos medidos siguen esa tendencia, así que la función es O(n²). Con una función lineal las razones estarían cerca de 2, y aquí no lo están.
+
+Consecuencia práctica: con n = 16.000 la función ya tarda cerca de 2 segundos. Si n se multiplicara por 10 otra vez, tardaría unas 100 veces más (varios minutos), lo que muestra por qué O(n²) no escala bien frente a una versión O(n) con objeto contador.
+
+---------------------------------------------------------------------------------------------------------------------------
+
+Estimación para n grandes
+
+Tomé como base la medición de n = 16.000 (≈ 1,96 s) y la fórmula tiempo(n) ≈ tiempo(16.000) × (n / 16.000)², porque `clientesRecurrentes` es O(n²).
+
+| n         | Cálculo                         | Estimación              |
+| 100.000   | 1,98 s × 6,25² = 1,98 s × 39,06 | 77 s (rango 75-120 s)   |
+| 1.000.000 | 1,98 s × 62,5² = 1,98 s × 3.906 | 7.742 s (≈ 2 h 9 min)   |
+
+Decisión: la estimación de 100.000 es menor a dos minutos, así que la ejecuto. La de 1.000.000 no se ejecuta, porque tardaría más de dos horas.
+
+Resultado real de n = 100.000: 1 min 39,4 s (99,4 s).
+
+Comparación con la estimación: estimé 77 s (rango 75-120 s). El tiempo real estuvo dentro del rango, pero cerca de un 29 % por encima de la estimación puntual. La razón respecto a n = 16.000 fue 50,7 en lugar de 39,06, porque con listas grandes influyen la memoria caché y otros procesos. Aun así, el crecimiento es claramente cuadrático: una función lineal habría dado una razón de 6,25.
+
+Estimación corregida para 1.000.000: tomando 100.000 como base, al multiplicar n por 10 el tiempo se multiplica por ~100: 99,4 s × 100 ≈ 9.940 s (≈ 2 h 46 min). No se ejecuta.
+
+----------------------------------------------------------------------------------------------------------------------------
+
+Costo oculto: `recurrentes.includes`
+
+En `clientesRecurrentes`, la condición `ventas[i].cliente === ventas[j].cliente && !recurrentes.includes(ventas[i].cliente)` esconde un tercer recorrido: `includes` revisa `recurrentes` elemento por elemento.
+
+Cuándo se ejecuta: por el `&&`, solo cuando los dos clientes coinciden.
+
+Peor caso:
+-Todas las ventas del mismo cliente: hay unos n²/2 pares que coinciden, pero `recurrentes` tiene 1 elemento, así que cada `includes` cuesta 1. Total: O(n²).
+-n/2 clientes con 2 ventas cada uno: `recurrentes` llega a n/2 elementos, pero `includes` solo se ejecuta unas n/2 veces. Total: del orden de n²/4, O(n²).
+-k clientes con n/k ventas cada uno: unas n²/(2k) coincidencias × hasta k elementos = n²/2. Total: O(n²).
+
+Conclusión: el costo oculto no cambia la clase: sigue siendo O(n²), no O(n³), porque `recurrentes` solo es largo cuando hay pocas coincidencias. Sí aumenta la constante, lo que explica en parte que los tiempos medidos crecieran algo más que ×4 al duplicar n.
+
+----------------------------------------------------------------------------------------------------------------------------
+
+Conclusión para la gerente: por qué el reporte se vuelve lento
+
+Estimada gerente:
+El reporte se vuelve lento cuando la cantidad de ventas crece, y hay una razón concreta: la parte que busca a los clientes que compran más de una vez.
+Para saber si un cliente se repite, el programa compara cada venta con todas las demás. Con pocas ventas eso es rápido, pero el trabajo no crece al mismo ritmo que las ventas: crece mucho más rápido. Si las ventas se duplican, el trabajo se multiplica por cuatro. Si se multiplican por diez, el trabajo se multiplica por cien.
+
+Lo medimos con ventas de prueba:
+
+| Cantidad de ventas   | Tiempo aproximado               |
+| 1.000                | menos de 0,1 segundos           |
+| 16.000               | cerca de 2 segundos             |
+| 100.000              | cerca de 1 minuto y 40 segundos |
+| 1.000.000 (estimado) | cerca de 2 horas y 45 minutos   |
+
+Es decir, para una tienda pequeña no se nota, pero a medida que el negocio crece, el reporte puede tardar minutos u horas.
+
+Las demás partes del reporte (totales, ventas por ciudad, productos más vendidos) no tienen este problema: si las ventas se multiplican por diez, su tiempo también se multiplica solo por diez. Con 100.000 ventas siguen siendo prácticamente instantáneas.
+
+Qué recomendamos: reescribir solo la parte de clientes que se repiten para que cuente las compras de cada cliente en una sola pasada, en lugar de comparar todas las ventas entre sí. Ese cambio mantiene el mismo resultado y haría que esa parte sea tan rápida como el resto, incluso con cientos de miles de ventas.
+
+---------------------------------------------------------------------------------------------------------------------------
 
