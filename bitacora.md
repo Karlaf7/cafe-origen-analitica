@@ -750,3 +750,79 @@ Comparación
 - Probar todos los pares (comboRegalo por fuerza bruta): O(n²) en tiempo.
 - parMasCercano baja a O(n log n) gracias a que el orden permite descartar productos con los punteros.
 - Con los 5 productos del catálogo la diferencia no se nota (10 pares contra 4 pasos); con un catálogo grande sí.
+
+--------------------------------------------------------------------------------------------------------------------------
+
+Cierre de la semana
+
+Resumen por MiniReto
+
+datos y exploración
+- Construí `src/datos.js` con los 12 registros del Día 1 y `src/explorar.js` (cantidad, primero, último y `console.table`).
+- Documenté el diccionario de datos y tres casos borde: ciudad escrita distinto (id 5), clientes repetidos y cantidad en cero (id 8).
+- Subí el proyecto a GitHub (repositorio público).
+
+funciones de análisis
+- Escribí `src/analitica.js` con `valorVenta`, `totalVendido`, `unidadesVendidas`, `ventaMayor`, `ticketPromedio` y `ventasPorCiudad`, usando `for...of`, contador, acumulador y máximo.
+- Normalicé ciudades con `trim()` y `toLowerCase()`, y decidí qué devuelve cada función con arreglo vacío (`0` o `null`, nunca `NaN`).
+- Documenté pseudocódigo, trazas manuales y comparación con el programa.
+- Creé las versiones con métodos (`filter`, `reduce`), `verificar.js`, las agrupaciones (`totalPorCiudad`, `unidadesPorProducto`), `topProductosPorValor` (con `Object.entries`, `map` y copia con `...`) y `ventasDelDia`.
+
+reporte y errores de Gerencia
+- Construí `src/reporte.js`, con formato en pesos colombianos (`toLocaleString("es-CO")`), secciones alineadas y resumen de un día con ventas y otro sin ventas.
+- Reproduje los dos errores de la gerente (Bogotá duplicada y `NaN` en un día sin ventas) en `src/errores.js` y los documenté con síntoma, entrada, hipótesis, prueba, causa y corrección.
+- Escribí el README y la verificación final del reporte.
+
+complejidad y medición
+- Creé `src/generador.js` (`generarVentas(n)`) y las versiones instrumentadas con contador pasado por referencia (`instrumentadas.js`).
+- Escribí mis predicciones antes de medir y las comparé con `medir.js`: `primeraVenta` es O(1) y las demás son O(n).
+- Analicé `clientesRecurrentes` (O(n²)): traza con 5 ventas (n(n−1)/2), tiempos con `console.time` y proyección. Con 100.000 ventas tardó entre 83 y 99 segundos; con 1.000.000 se proyecta en unas 2 horas 46 minutos.
+- Expliqué el costo oculto de `includes` y escribí una conclusión para la gerente sin tecnicismos.
+- Comparé `totalCiudadCadena` y `totalCiudadUnaPasada` (recorridos, arreglos intermedios, tiempo y espacio) y decidí dejar la de una pasada.
+- Clasifiqué la complejidad espacial de todo el motor y creé `RENDIMIENTO.md` con tabla, proyección, riesgos y plan de optimización.
+
+optimización y producto
+- Implementé las versiones rápidas en `src/optimizadas.js`: `clientesRecurrentesSet`, `clientesRecurrentesMap`, `productoEstrellaPorCiudad`, `primerClienteUnico` y `mejorSemana` (ventana deslizante).
+- Actualicé `reporte.js` con secciones nuevas (clientes recurrentes, producto estrella por ciudad, combo de regalo, cliente para cupón, mejor semana) y la opción `node src/reporte.js [n]`.
+- Medí el reporte v0.1 contra el v1.0.
+- Actualicé `RENDIMIENTO.md` y convertí el README en documentación del producto.
+- `src/catalogo.js`: (completa aquí qué contiene: `comboRegalo`, `comboRegaloMap`, `parMasCercano`).
+
+Estrategia de resolución por optimización
+
+Antes de optimizar seguí siempre el mismo método: medir, encontrar qué trabajo se repite, guardar esa información y comprobar que el resultado no cambió.
+
+Clientes recurrentes: de O(n²) a O(n)
+-Problema: cada venta se comparaba con todas las siguientes, y `includes` volvía a recorrer la lista.
+-Estrategia:  guardar lo ya visto. Un `Set` (`vistos`) o un `Map` con el conteo de compras por cliente; se recorre una sola vez.
+-Costo: O(n) en tiempo y O(c) en memoria (c = clientes distintos).
+-Evidencia: reporte completo con 100.000 ventas: 83.539 ms contra 86 ms (968 veces más rápido). Mismo resultado (OK).
+
+Total por ciudad: de cadena a una pasada
+-Problema: la cadena hacía 4 recorridos y creaba 3 arreglos intermedios.
+-Estrategia: fusionar los pasos en un solo ciclo con un acumulador.
+-Costo: ambas son O(n) en tiempo; el espacio baja de O(n) a O(1).
+-Evidencia: mismo valor con 10.000 ventas en las cuatro ciudades.
+-Decisión: el motor usa la de una pasada; la cadena queda como referencia, más fácil de leer.
+
+Mejor semana: de fuerza bruta a ventana deslizante
+-Problema: `mejorSemanaBruta` recalcula la suma de k días en cada posición: O(n·k).
+-Estrategia: reutilizar la suma anterior, sumando el día que entra y restando el que sale.
+-Costo: O(n) en tiempo y O(1) en espacio, sin importar k.
+-Evidencia: misma respuesta en los datos del Día 1 (565.000 con k = 3); con k grande, la ventana tarda mucho menos.
+
+Producto estrella y cliente para cupón: agrupar con Map
+-Problema: buscar el producto más vendido por ciudad o el primer cliente de una sola compra exigiría recorrer repetidamente.
+-Estrategia: contar en una pasada con `Map` y luego elegir el máximo, o el primer cliente cuyo conteo sea 1.
+-Costo: O(n) en tiempo; espacio O(c·p) y O(c).
+
+Combo de regalo y par más cercano (completa tú)
+- Problema, estrategia y costo según lo que haga tu código en `catalogo.js`.
+
+Lo que aprendí:
+
+- Big O describe cómo crece el trabajo, no el tiempo exacto: las constantes (4n, 2n) se eliminan.
+- Un ciclo dentro de otro es la señal de alerta (O(n²)); recorridos uno después de otro suman, no multiplican.
+- Guardar lo ya visto (Set, Map, suma anterior) cambia la clase de complejidad a cambio de algo de memoria.
+- Toda optimización se valida con el mismo resultado en datos pequeños y grandes, antes de medir.
+- Las predicciones previas ayudan a detectar desviaciones: los tiempos reales crecen algo más que el modelo con listas grandes (memoria y caché).

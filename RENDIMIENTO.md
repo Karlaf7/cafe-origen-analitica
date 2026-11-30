@@ -242,3 +242,22 @@ Cómo se comprobaría que la mejora es correcta (cuando se implemente)
 Estado: solo propuesta, todavía no implementada.
 
 ----------------------------------------------------------------------------------------------------------------------------
+
+Comparación del reporte: v0.1 vs v1.0
+
+Qué se midió: el tiempo total de los cálculos del reporte (sin imprimir ni generar los datos) con `performance.now()` en `src/compararReporte.js`. Ambas versiones usan los mismos datos y los mismos cálculos; solo cambia la función de clientes recurrentes.
+
+-v0.1: `clientesRecurrentes`, dos ciclos anidados, O(n²).
+-v1.0: `clientesRecurrentesMap`, una sola pasada con Map, O(n).
+
+| n       | v0.1 (ms) | v1.0 (ms) | Veces más rápida | Mismo resultado |
+| 10.000  | 578       | 17        | 33               | OK              |
+| 100.000 | 83.539    | 86        | 968              | OK              |
+
+Análisis:
+- De 10.000 a 100.000 ventas (n × 10), la v0.1 pasó de 578 ms a 83.539 ms: se multiplicó por ≈ 145. En O(n²) se esperan unas 100 veces; el exceso se debe a memoria y caché con listas grandes.
+- La v1.0 pasó de 17 ms a 86 ms: se multiplicó por ≈ 5. En O(n) se esperan unas 10 veces; con tiempos tan cortos, la medición de 10.000 incluye el calentamiento de Node y queda inflada. Lo importante es que no se acerca a 100.
+- Con 100.000 ventas la v1.0 es 968 veces más rápida que la v0.1, y la brecha crece con n.
+- Ambas devuelven los mismos clientes recurrentes, así que la optimización no cambió el resultado.
+
+Limitación: los tiempos varían entre ejecuciones (en una medición anterior, la v0.1 con 100.000 tardó 99,4 s). Por eso se compara la tendencia entre filas y no el valor exacto.
