@@ -91,7 +91,58 @@ function primerClienteUnico(ventas) {
   return null;
 }
 
-module.exports = { clientesRecurrentesSet, comprasPorCliente, clientesRecurrentesMap, productoEstrellaPorCiudad, primerClienteUnico };
+function mejorSemanaBruta(dias, k) {
+  if (k <= 0 || k > dias.length) return null;
+
+  let mejorInicio = 0;
+  let mejorSuma = -Infinity;
+
+  for (let i = 0; i + k <= dias.length; i++) {
+    let suma = 0;
+    for (let j = i; j < i + k; j++) {
+      suma += dias[j];
+    }
+    if (suma > mejorSuma) {
+      mejorSuma = suma;
+      mejorInicio = i;
+    }
+  }
+
+  return { inicio: mejorInicio, suma: mejorSuma };
+}
+
+function mejorSemana(dias, k) {
+  if (k <= 0 || k > dias.length) return null;
+
+  let suma = 0;
+  for (let i = 0; i < k; i++) {
+    suma += dias[i];
+  }
+
+  let mejorSuma = suma;
+  let mejorInicio = 0;
+
+  for (let i = k; i < dias.length; i++) {
+    suma += dias[i] - dias[i - k];
+
+    if (suma > mejorSuma) {
+      mejorSuma = suma;
+      mejorInicio = i - k + 1;
+    }
+  }
+
+  return { inicio: mejorInicio, suma: mejorSuma };
+}
+
+module.exports = { 
+    clientesRecurrentesSet, 
+    comprasPorCliente, 
+    clientesRecurrentesMap, 
+    productoEstrellaPorCiudad, 
+    primerClienteUnico,
+    mejorSemanaBruta,
+    mejorSemana,
+ };
 
 if (require.main === module) {
   const { ventas } = require('./datos');
@@ -123,4 +174,46 @@ if (require.main === module) {
 
   console.log('Primer cliente único (12 datos):', primerClienteUnico(ventas));
   console.log('Primer cliente único con []:', primerClienteUnico([]));
+
+  const diasPrueba = [3, 1, 4, 1, 5, 9, 2, 6];
+  console.log('Mejor semana k=3:', mejorSemanaBruta(diasPrueba, 3));
+  console.log('Mejor semana k=8:', mejorSemanaBruta(diasPrueba, 8));
+  console.log('Mejor semana k=9:', mejorSemanaBruta(diasPrueba, 9));
+  console.log('Mejor semana con []:', mejorSemanaBruta([], 3));
+
+  console.log('Ventana k=3:', mejorSemana(diasPrueba, 3));
+  console.log('Ventana k=8:', mejorSemana(diasPrueba, 8));
+  console.log('Ventana k=9:', mejorSemana(diasPrueba, 9));
+  console.log('Ventana con []:', mejorSemana([], 3));
+
+    // --- Comparación de mejorSemanaBruta y mejorSemana ---
+  const totalesPorDia = (datos) => {
+  const porFecha = new Map();
+  for (const v of datos) {
+    porFecha.set(v.fecha, (porFecha.get(v.fecha) || 0) + v.cantidad * v.precio);
+  }
+  return [...porFecha.keys()].sort().map((f) => porFecha.get(f));
+  };
+
+  const mismoResultado = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+  const comparaSemana = (nombre, dias, k) => {
+  console.log('---', nombre, '(k =', k, ') ---');
+  console.time('Bruta');
+  const rBruta = mejorSemanaBruta(dias, k);
+  console.timeEnd('Bruta');
+  console.time('Ventana');
+  const rVentana = mejorSemana(dias, k);
+  console.timeEnd('Ventana');
+  console.log('Bruta:  ', rBruta);
+  console.log('Ventana:', rVentana);
+  console.log('Coinciden:', mismoResultado(rBruta, rVentana) ? 'OK' : 'DIFERENTE');
+  };
+
+  comparaSemana('Septiembre, 12 ventas del Día 1', totalesPorDia(ventas), 3);
+  comparaSemana('Septiembre, 5.000 ventas generadas', totalesPorDia(generarVentas(5000)), 7);
+
+  const cienMil = Array.from({ length: 100000 }, () => Math.floor(Math.random() * 1000000));
+  comparaSemana('100.000 días al azar', cienMil, 7);
+  comparaSemana('100.000 días al azar', cienMil, 5000);
 }

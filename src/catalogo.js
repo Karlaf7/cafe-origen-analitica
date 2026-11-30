@@ -33,7 +33,32 @@ function comboRegaloMap(catalogo, valor) {
   return null;
 }
 
-module.exports = { catalogo, comboRegalo, comboRegaloMap };
+function parMasCercano(catalogo, presupuesto) {
+  const ordenado = [...catalogo].sort((a, b) => a.precio - b.precio);
+
+  let izq = 0;
+  let der = ordenado.length - 1;
+  let mejorPar = null;
+  let mejorSuma = -1;
+
+  while (izq < der) {
+    const suma = ordenado[izq].precio + ordenado[der].precio;
+
+    if (suma > presupuesto) {
+      der--; 
+    } else {
+      if (suma > mejorSuma) {
+        mejorSuma = suma;
+        mejorPar = [ordenado[izq], ordenado[der]];
+      }
+      izq++; 
+    }
+  }
+
+  return mejorPar;
+}
+
+module.exports = { catalogo, comboRegalo, comboRegaloMap, parMasCercano };
 
 if (require.main === module) {
   console.log('Productos en el catálogo:', catalogo.length);
@@ -53,4 +78,14 @@ if (require.main === module) {
   console.log('Map 61000:', comboRegaloMap(catalogo, 61000));
   console.log('Combo 50000:', comboRegalo(catalogo, 50000));
   console.log('Map 50000:', comboRegaloMap(catalogo, 50000));
+
+  console.log('Par 87000:', parMasCercano(catalogo, 87000));
+  console.log('Par 100000:', parMasCercano(catalogo, 100000));
+  console.log('Par 200000:', parMasCercano(catalogo, 200000));
+  console.log('Par 60000:', parMasCercano(catalogo, 60000));
+  console.log('Par con []:', parMasCercano([], 100000));
+
+  console.log('Par 100000 (otra vez):', parMasCercano(catalogo, 100000));
+  console.log('Par 140000:', parMasCercano(catalogo, 140000));
+  console.log('Par 40000:', parMasCercano(catalogo, 40000));
 }

@@ -704,3 +704,49 @@ Comparación con la fuerza bruta
 
 --------------------------------------------------------------------------------------------------------------------------
 
+Dibujo de las tres primeras posiciones de la ventana (k = 3)
+
+Días: [3, 1, 4, 1, 5, 9, 2, 6]
+
+Posición:     0   1   2   3   4   5   6   7
+Días:         3   1   4   1   5   9   2   6
+
+Ventana 1:   [3   1   4]                       total = 8
+Ventana 2:       [1   4   1]                   total = 6
+Ventana 3:           [4   1   5]               total = 10
+
+Cómo se calcula cada total con la ventana deslizante:
+- Ventana 1 (inicio 0): se suman los k días una sola vez: 3 + 1 + 4 = 8.
+- Ventana 2 (inicio 1): entra el 1 (posición 3) y sale el 3 (posición 0): 8 + 1 − 3 = 6.
+- Ventana 3 (inicio 2): entra el 5 (posición 4) y sale el 1 (posición 1): 6 + 5 − 1 = 10.
+
+Cada paso hace solo una suma y una resta, sin volver a sumar los días que se repiten entre ventanas.
+
+---------------------------------------------------------------------------------------------------------------------------
+
+Clasificación de complejidad: mejorSemanaBruta, mejorSemana y parMasCercano
+
+mejorSemanaBruta
+- Tiempo: O(n · k)
+- Espacio: O(1)
+- Justificación: hay n − k + 1 bloques y cada uno suma k días desde cero. Si k es pequeño es casi lineal; si k crece hacia n/2 se acerca a O(n²). Solo usa índices y dos variables.
+
+mejorSemana (ventana deslizante)
+- Tiempo: O(n)
+- Espacio: O(1)
+- Justificación: k sumas para la primera ventana y n − k pasos de una suma y una resta cada uno, en total n, sin importar k. Solo guarda la suma actual, la mejor suma y el mejor inicio.
+
+parMasCercano (dos punteros)
+- Tiempo: O(n log n)
+- Espacio: O(n)
+- Justificación por partes:
+  - Ordenar los precios con sort: O(n log n). Es el paso más costoso y por eso manda en el total.
+  - Recorrido con dos punteros: O(n), porque cada paso mueve un puntero y entre los dos hacen a lo sumo n pasos.
+  - Total: O(n log n) + O(n) = O(n log n), porque el término mayor es el que define la clase.
+  - Espacio: la copia ordenada [...catalogo] ocupa O(n); el recorrido solo usa dos índices y dos variables (O(1)).
+- Si los precios ya vinieran ordenados, no habría que ordenar y el costo sería O(n) en tiempo y O(1) en espacio.
+
+Comparación
+- Probar todos los pares (comboRegalo por fuerza bruta): O(n²) en tiempo.
+- parMasCercano baja a O(n log n) gracias a que el orden permite descartar productos con los punteros.
+- Con los 5 productos del catálogo la diferencia no se nota (10 pares contra 4 pasos); con un catálogo grande sí.
